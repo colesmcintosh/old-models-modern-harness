@@ -2,37 +2,22 @@
 
 This repository runs coding tasks through OpenRouter with Ori Code and grades each result with hidden tests. See [README.md](README.md) for the original experiment and its results. Run all commands below from the repository root. Do not put the contents of `hidden/` or `reference/` into a model's prompt or working directory.
 
-## 1. Prerequisites
+## 1. Setup
 
-- Linux or macOS (the runner uses Unix process groups; the original experiment ran on Linux).
-- Python 3.11 or later, with `venv` and `pip`.
-- bash, curl, git, and `pkill` (part of procps on Linux).
-- An OpenRouter API key for actual model runs. Dry runs, grading, and leaderboard generation do not need one.
-
-Check the basic tools:
-
-```bash
-python3 --version
-bash --version
-git --version
-```
-
-## 2. Clone and install
+Requires Linux or macOS (the runner uses Unix process groups), Python 3.11 or later with `venv` and `pip`, bash, curl, git, and `pkill` (part of procps on Linux).
 
 ```bash
 git clone https://github.com/colesmcintosh/old-models-modern-harness.git
 cd old-models-modern-harness
-python3 experiment.py setup
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 curl -fsSL https://openrouter.ai/labs/ori/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-ori --version
 ```
 
-`python3 experiment.py setup` creates `.venv` and installs `requirements.txt`. The only required package is pytest. `rich` is optional; if it is installed in `.venv`, the leaderboard uses it for terminal output.
+The only required Python package is pytest. The leaderboard also uses `rich` for terminal output if it is installed in `.venv`.
 
-## 3. Set the API key
-
-If the key is already available in your environment, leave it there. Otherwise, enter it without putting the key itself in a command, file, or conversation:
+For actual model runs, set `OPENROUTER_API_KEY` in the environment if it isn't already set. Don't put the key itself in a command, file, or conversation.
 
 ```bash
 read -r -s -p "OpenRouter API key: " OPENROUTER_API_KEY
@@ -40,19 +25,11 @@ echo
 export OPENROUTER_API_KEY
 ```
 
-Check only that it is set:
+Dry runs, grading, and leaderboard generation don't need an API key.
 
-```bash
-test -n "$OPENROUTER_API_KEY" && echo "OPENROUTER_API_KEY is set"
-```
+## 2. Edit the configuration
 
-## 4. Edit the configuration
-
-`config.toml` is the default configuration, and `config.example.toml` stores an unchanged copy of the defaults. Edit `config.toml`. To restore the defaults:
-
-```bash
-cp config.example.toml config.toml
-```
+`config.toml` is the default configuration. Edit it directly, or copy it to another file and pass that file with `--config`. To discard local changes and restore the committed defaults, run `git restore config.toml`.
 
 | Section | Settings |
 | --- | --- |
@@ -68,51 +45,27 @@ The default harness runs `ori code exec` with `ORI_PROMPT_BUNDLE=freehand`. Set 
 
 Unknown configuration keys are treated as errors. Relative paths in the configuration are resolved from the repository root.
 
-## 5. Validate and run
-
-Validate without making model calls:
+## 3. Validate and run
 
 ```bash
-python3 experiment.py dry-run --config config.toml
+.venv/bin/python run.py --config config.toml --dry-run   # no model calls
+.venv/bin/python grade.py --reference                   # check the grader, no model calls
+.venv/bin/python run.py --config config.toml             # paid OpenRouter requests
 ```
 
-Direct equivalent (also `make dry-run`):
-
-```bash
-.venv/bin/python run.py --config config.toml --dry-run
-```
-
-A dry run checks that Ori is installed, but does not require an API key.
-
-Check the grader with the reference solutions, also without model calls:
-
-```bash
-python3 experiment.py test
-```
-
-Run the experiment. This makes paid OpenRouter requests:
-
-```bash
-python3 experiment.py run --config config.toml
-```
-
-Or directly:
-
-```bash
-.venv/bin/python run.py --config config.toml
-```
+A dry run checks that Ori is installed but doesn't require an API key.
 
 The runner creates one job for every model, task, and repeat. Each job gets a separate temporary copy of only its task directory, outside this repository. Hidden tests run after the harness exits.
 
-Rerun the same command to resume. Finished jobs are skipped, including tasks that failed grading, timed out, or reached the per-run cost cap. Jobs stopped by an interruption, a runner error, or the total cost cap are retried. If you change the harness or task files, choose a new `output.directory`; the runner refuses to mix those results. Use a new output directory for any completely new experiment.
+Rerun the same command to resume. Finished jobs are skipped, including tasks that failed grading, timed out, or reached the per-run cost cap. Jobs stopped by an interruption, a runner error, or the total cost cap are retried. Set `output.retry_errors = false` to avoid retrying runner errors. Setting `output.resume = false` makes the runner fail if a selected job already has output.
 
-Cost checks are periodic (`execution.poll_seconds`, default 2), so parallel runs can slightly exceed a spending cap. Increase `limits.total_usd` to continue after reaching the total cap.
+If you change the harness or task files, choose a new `output.directory`; the runner refuses to mix those results. Also use a new output directory for a completely new experiment.
+
+Cost checks are periodic (`execution.poll_seconds`, default 2), so runs can exceed a spending cap. Increase `limits.total_usd` to continue after reaching the total cap.
 
 Exit codes: `0` means the requested jobs finished (individual tasks may still have failed grading), `1` means a runner error, `2` means invalid configuration or missing prerequisites, `3` means the total cost cap was reached, and `130` means interrupted.
 
-Makefile equivalents are `make setup`, `make dry-run`, `make run`, `make leaderboard`, and `make test`. Pass `CONFIG=path/to/config.toml` to change the config used by `make dry-run` or `make run`. GNU Make is not required.
-
-## 6. Read the results
+## 4. Read the results
 
 With the default output directory:
 
@@ -131,37 +84,24 @@ outputs/experiment/
     work/                               Final files, if keep_workdirs is true
 ```
 
-The runner prints the leaderboard when it finishes. Regenerate it without model calls:
+The runner prints the leaderboard when it finishes. To regenerate it:
 
 ```bash
 .venv/bin/python leaderboard.py --config config.toml
+.venv/bin/python leaderboard.py --input results.json --output .   # published results
 ```
 
-Regenerate the published December 31, 2026 results with the following command, or with `make published-leaderboard`:
+Without arguments, `leaderboard.py` uses the configured output directory if it contains results, and otherwise uses the published `results.json`. Add `--no-rich` to force the standard-library renderer. Metric definitions are in the generated `LEADERBOARD.md`; ties in pass rate are broken by lower total cost.
+
+To grade a run manually:
 
 ```bash
-.venv/bin/python leaderboard.py --input results.json --output .
+.venv/bin/python grade.py 01_fix_bug_intervals outputs/experiment/runs/anthropic__claude-sonnet-5.6/01_fix_bug_intervals/run-1/work
 ```
 
-Without arguments, `python3 leaderboard.py` or `make leaderboard` uses the configured output directory if it contains results, and otherwise uses the published `results.json`. Add `--no-rich` to force the standard-library renderer.
+## 5. Add a task
 
-Models are ranked by pass rate, with lower total cost breaking ties. Pass rate is averaged across tasks; with one run per task it is pass@1. Cost/task is total cost divided by the number of distinct tasks. Cost/solved is total cost divided by the number of passing runs, or `n/a` if none passed. Turns are core model calls recorded by Ori. Open `leaderboard.html` in a browser to sort columns or filter the per-task grid.
-
-## 7. Add a task
-
-Create a task directory and a matching hidden-test directory with the same name:
-
-```bash
-tasks/10_add_numbers/
-  TASK.md
-  calc.py
-hidden/10_add_numbers/
-  test_hidden.py
-reference/10_add_numbers/              Optional reference solution
-  calc.py
-```
-
-Example:
+Create a task directory and a matching hidden-test directory with the same name. For example:
 
 ```bash
 mkdir -p tasks/10_add_numbers hidden/10_add_numbers reference/10_add_numbers
@@ -172,10 +112,7 @@ cat > tasks/10_add_numbers/TASK.md <<'EOF'
 Implement add(a, b) in calc.py so that it returns the sum of a and b.
 EOF
 
-cat > tasks/10_add_numbers/calc.py <<'EOF'
-def add(a, b):
-    raise NotImplementedError
-EOF
+echo 'def add(a, b): raise NotImplementedError' > tasks/10_add_numbers/calc.py
 
 cat > hidden/10_add_numbers/test_hidden.py <<'EOF'
 from calc import add
@@ -192,6 +129,8 @@ def add(a, b):
 EOF
 ```
 
+The reference solution is optional.
+
 Hidden-test contract:
 
 - Place exactly one grader in `hidden/<task>/`.
@@ -205,13 +144,13 @@ Hidden-test contract:
 Validate and grade the new task:
 
 ```bash
-python3 experiment.py dry-run --config config.toml
+.venv/bin/python run.py --config config.toml --dry-run
 .venv/bin/python grade.py --reference 10_add_numbers
 ```
 
 With `select = "all"`, the next run includes the new task.
 
-## 8. Add a model
+## 6. Add a model
 
 Add another table to `config.toml`, together with the existing model entries. `display_name` is optional.
 
@@ -221,25 +160,13 @@ slug = "provider/model-name"
 display_name = "Readable model name"
 ```
 
-Use an OpenRouter model slug that supports tool calling. You can list available slugs without making a model request:
+Use an OpenRouter model slug that supports tool calling. List the available models without making a model request:
 
 ```bash
-python3 - <<'PY'
-import json
-import urllib.request
-
-with urllib.request.urlopen("https://openrouter.ai/api/v1/models", timeout=30) as response:
-    models = json.load(response)["data"]
-for model in models:
-    if "tools" in model.get("supported_parameters", []):
-        print(model["id"])
-PY
+curl -fsSL https://openrouter.ai/api/v1/models | python3 -c 'import json, sys
+for m in json.load(sys.stdin)["data"]:
+    if "tools" in m.get("supported_parameters", []):
+        print(m["id"])'
 ```
 
-Then validate:
-
-```bash
-python3 experiment.py dry-run --config config.toml
-```
-
-If you use the same output directory, the existing jobs are skipped and only the new model's jobs run. The previous spend still counts toward `limits.total_usd`.
+Then run `.venv/bin/python run.py --config config.toml --dry-run`. If you use the same output directory, existing jobs are skipped and only the new model's jobs run. Previous spend still counts toward `limits.total_usd`.

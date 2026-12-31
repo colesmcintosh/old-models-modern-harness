@@ -1,19 +1,17 @@
 # Old models in a modern harness
 
-This experiment was inspired by [@jjacky's post](https://x.com/jjacky/status/2138718944500625548) about trying "a modern day agent harness used on an old model". On December 31, 2026, I ran GPT-4o (May 2024), GPT-4o mini (July 2024), Llama 3.1 8B, and Claude Sonnet 5.6 on the same nine small Python coding tasks. All four were served by [OpenRouter](https://openrouter.ai) through OpenRouter's [Ori Code](https://openrouter.ai/docs/guides/ori/overview) harness.
+This experiment was inspired by [@jjacky's post](https://x.com/jjacky/status/2138718944500625548) about trying "a modern day agent harness used on an old model". On December 31, 2026, I ran GPT-4o (May 2024), GPT-4o mini (July 2024), Llama 3.1 8B, and Claude Sonnet 5.6 on the same nine small Python coding tasks.
 
-The goal was to see how older models behave when given a modern agent's tools. Every run has a saved transcript, so you can read what the models actually did.
+I used [OpenRouter](https://openrouter.ai) and its [Ori Code](https://openrouter.ai/docs/guides/ori/overview) harness to see how older models behave with a modern agent's tools. Each run's transcript is saved in [runs/](runs/).
 
 ## Results
 
 | Model | Passed | Cost | Tool calls | Notes |
 | --- | ---: | ---: | ---: | --- |
-| `anthropic/claude-sonnet-5.6` | 8/9 | $0.22 | 19 | The one failure was due to an unstated whitespace requirement in a hidden test |
+| `anthropic/claude-sonnet-5.6` | 8/9 | $0.22 | 19 | [Task 09](runs/anthropic__claude-sonnet-5.6/09_bug_multifile_pipeline/result.json) failed on an unstated whitespace requirement in a hidden test |
 | `openai/gpt-4o-2024-05-13` | 2/9 | $3.24 | 101 | Stopped by the cost cap on task 09 |
 | `openai/gpt-4o-mini-2024-07-18` | 1/9 | $4.70 | 1,303 | Three timeouts |
 | `meta-llama/llama-3.1-8b-instruct` | 0/9 | $0.0136 | 49 | Stopped after a few turns on most tasks |
-
-Sonnet 5.6 passed every task except [task 09](runs/anthropic__claude-sonnet-5.6/09_bug_multifile_pipeline/result.json). Both GPT-4o models passed task 01, and GPT-4o also passed task 06.
 
 The 36 main runs cost $8.18 in total. Costs come from [results.json](results.json) and exclude the pilot runs below. See [LEADERBOARD.md](LEADERBOARD.md) for per-task results and timing, or open [leaderboard.html](leaderboard.html) in a browser for a sortable, filterable version.
 
@@ -21,7 +19,7 @@ The 36 main runs cost $8.18 in total. Costs come from [results.json](results.jso
 
 ### Tool calls worked, but many file edits broke the code
 
-GPT-4o and GPT-4o mini were able to call the bash tool. The problem came when they tried to write code. They repeatedly wrote the two characters `\n` into Python files instead of actual line breaks. On [task 07](runs/openai__gpt-4o-mini-2024-07-18/07_fix_bug_lru/transcript.md), GPT-4o mini ran:
+GPT-4o and GPT-4o mini could call the bash tool, but repeatedly wrote the two characters `\n` into Python files instead of actual line breaks. On [task 07](runs/openai__gpt-4o-mini-2024-07-18/07_fix_bug_lru/transcript.md), GPT-4o mini ran:
 
 ```bash
 echo "from collections import OrderedDict\n\n\nclass LRUCache:\n    ..." > lru.py
@@ -106,14 +104,15 @@ You need Linux or macOS, Python 3.11 or later, bash, git, and an OpenRouter API 
 ```bash
 git clone https://github.com/colesmcintosh/old-models-modern-harness.git
 cd old-models-modern-harness
-python3 experiment.py setup
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-`python3 experiment.py setup` (or `make setup`) creates `.venv` and installs [requirements.txt](requirements.txt). You can view the published results and check the grader right away, without an API key:
+You can view the published results and check the grader without an API key:
 
 ```bash
 .venv/bin/python leaderboard.py --input results.json --output .
-python3 experiment.py test
+.venv/bin/python grade.py --reference
 ```
 
 To run models, install Ori and set your key:
@@ -126,15 +125,7 @@ echo
 export OPENROUTER_API_KEY
 ```
 
-Then edit [`config.toml`](config.toml) to choose models, tasks, repeats, concurrency, and spending limits. Add any number of `[[models]]` entries. For example, to run only the first three tasks:
-
-```toml
-[tasks]
-select = ["01_fix_bug_intervals", "02_implement_roman", "03_cli_flag_csv"]
-repeats = 1
-```
-
-Check the configuration with a dry run, then start the experiment:
+Edit [`config.toml`](config.toml) to choose models, tasks, repeats, concurrency, and spending limits. Add any number of `[[models]]` entries. The default configuration uses the same four models and nine tasks, with a $2.50 cap per run and an $18.50 total cap.
 
 ```bash
 .venv/bin/python run.py --config config.toml --dry-run   # no model calls
@@ -142,17 +133,9 @@ Check the configuration with a dry run, then start the experiment:
 .venv/bin/python leaderboard.py --config config.toml     # regenerate leaderboard
 ```
 
-With GNU Make, the equivalent shortcuts are `make dry-run`, `make run`, and `make leaderboard`. `make leaderboard` without arguments prints the latest experiment if one exists, otherwise the published results. `make published-leaderboard` always regenerates the published results.
+Dry runs check that Ori is installed but don't need an API key. New results go to `outputs/experiment/`, which git ignores, leaving the published results unchanged. Rerunning the same command resumes the experiment and skips finished jobs. Use a different `output.directory` for a fresh experiment.
 
-Dry runs still check that Ori is installed, but they don't need an API key. The default config uses the same four models and nine tasks, with a $2.50 cap per run and an $18.50 total cap. New results go to `outputs/experiment/`, which is ignored by git, so the published results stay unchanged. Rerunning the same command resumes the experiment and skips finished jobs. Use a different `output.directory` for a fresh experiment.
-
-To grade a new run manually:
-
-```bash
-.venv/bin/python grade.py 01_fix_bug_intervals outputs/experiment/runs/anthropic__claude-sonnet-5.6/01_fix_bug_intervals/run-1/work
-```
-
-See [AGENTS.md](AGENTS.md) for every configuration option, resuming rules, exit codes, and instructions for adding tasks, models, or another harness.
+See [AGENTS.md](AGENTS.md) for configuration details, resuming rules, exit codes, manual grading, and instructions for adding tasks, models, or another harness.
 
 ## Repository layout
 
@@ -161,17 +144,13 @@ tasks/<task>/                     Prompts and starting files given to the model
 hidden/<task>/                    Tests applied after each run
 reference/<task>/                 Reference solutions for checking the grader
 config.toml                       Experiment configuration
-config.example.toml               Unchanged default configuration
 run.py                            Parallel, resumable runner
 grade.py                          Runs the hidden tests
 leaderboard.py                    Generates terminal, Markdown, and HTML leaderboards
-experiment.py, Makefile           Setup, dry-run, run, leaderboard, and test commands
 results.json                      Summary of the 36 published main runs
 runs/<model>/<task>/              transcript.md, grade.txt, and result.json per main run
 LEADERBOARD.md, leaderboard.html  Leaderboard for the published main runs
 pilot_default/, pilot_freehand/   Two pilots on task 01
-models.json                       Snapshot of the four models and their OpenRouter pricing
-runner.py                         Alternative command-line entry point for run.py
 ```
 
 Published transcripts have local paths replaced with placeholders such as `<workdir>`, and internal session identifiers removed.

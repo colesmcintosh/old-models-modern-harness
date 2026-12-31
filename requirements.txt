@@ -1,4 +1,2 @@
-# Python 3.11 or later. Other scripts use only the standard library.
+# Python 3.11 or later. Only pytest is required; the leaderboard also uses rich if installed.
 pytest>=8
-
-# Optional: rich formats the terminal leaderboard.

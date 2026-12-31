@@ -745,7 +745,7 @@ def prerequisites(cfg):
         errors.append("harness executable not found: " + cfg["harness"]["command"][0])
     check = subprocess.run([python_executable(), "-c", "import pytest"], capture_output=True)
     if check.returncode:
-        errors.append("pytest is not installed; run: python3 experiment.py setup")
+        errors.append("pytest is not installed; run: python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt")
     return errors
 
 
