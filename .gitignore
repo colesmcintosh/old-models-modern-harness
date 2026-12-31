@@ -30,3 +30,13 @@ logs/
 Thumbs.db
 *.swp
 *~
+
+# Additional caches and local configuration
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.envrc
+*.local.toml
+.idea/
+.vscode/

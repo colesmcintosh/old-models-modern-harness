@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-This repository runs coding tasks through OpenRouter with Ori Code and grades each result with hidden tests. Run all commands below from the repository root. Do not put the contents of `hidden/` or `reference/` into a model's prompt or working directory.
+This repository runs coding tasks through OpenRouter with Ori Code and grades each result with hidden tests. See [README.md](README.md) for the original experiment and its results. Run all commands below from the repository root. Do not put the contents of `hidden/` or `reference/` into a model's prompt or working directory.
 
 ## 1. Prerequisites
 
@@ -48,7 +48,7 @@ test -n "$OPENROUTER_API_KEY" && echo "OPENROUTER_API_KEY is set"
 
 ## 4. Edit the configuration
 
-Both `config.toml` and `config.example.toml` are included and initially identical. Edit `config.toml`. To restore the defaults:
+`config.toml` is the default configuration, and `config.example.toml` stores an unchanged copy of the defaults. Edit `config.toml`. To restore the defaults:
 
 ```bash
 cp config.example.toml config.toml
@@ -61,10 +61,10 @@ cp config.example.toml config.toml
 | `[harness]` | `command`, `adapter`, `prompt_bundle`, `prompt_suffix`, and `[harness.env]` |
 | `[execution]` | `concurrency`, `timeout_seconds`, `poll_seconds`, `grading_timeout_seconds` |
 | `[limits]` | `per_run_usd` and `total_usd` |
-| `[output]` | `directory`, `resume`, `retry_errors`, `keep_workdirs`, `keep_stores` |
+| `[output]` | `directory` (default `outputs/experiment/`), `resume`, `retry_errors`, `keep_workdirs`, `keep_stores` |
 | `[leaderboard]` | `rich` and `show_per_task` |
 
-The default harness runs `ori code exec` with `ORI_PROMPT_BUNDLE=freehand`. Set `prompt_bundle = "default"` to use Ori's default bundle. A custom harness can set `adapter = "generic"` and provide a `command` array using `{model}`, `{workdir}`, `{store}`, `{prompt}`, or `{prompt_file}`. Generic harnesses do not report Ori usage, so their cost limits cannot be enforced.
+The default harness runs `ori code exec` with `ORI_PROMPT_BUNDLE=freehand`. Set `prompt_bundle = "default"` to use Ori's default bundle. A custom harness can set `adapter = "generic"` and provide a `command` array using `{model}`, `{workdir}`, `{store}`, `{prompt}`, `{prompt_file}`, or `{transcript}`. Generic harnesses do not report Ori usage, so their cost limits cannot be enforced.
 
 Unknown configuration keys are treated as errors. Relative paths in the configuration are resolved from the repository root.
 
@@ -76,11 +76,13 @@ Validate without making model calls:
 python3 experiment.py dry-run --config config.toml
 ```
 
-Or directly:
+Direct equivalent (also `make dry-run`):
 
 ```bash
 .venv/bin/python run.py --config config.toml --dry-run
 ```
+
+A dry run checks that Ori is installed, but does not require an API key.
 
 Check the grader with the reference solutions, also without model calls:
 
@@ -104,11 +106,11 @@ The runner creates one job for every model, task, and repeat. Each job gets a se
 
 Rerun the same command to resume. Finished jobs are skipped, including tasks that failed grading, timed out, or reached the per-run cost cap. Jobs stopped by an interruption, a runner error, or the total cost cap are retried. If you change the harness or task files, choose a new `output.directory`; the runner refuses to mix those results. Use a new output directory for any completely new experiment.
 
-Cost checks are periodic, so parallel runs can slightly exceed a spending cap. Increase `limits.total_usd` to continue after reaching the total cap.
+Cost checks are periodic (`execution.poll_seconds`, default 2), so parallel runs can slightly exceed a spending cap. Increase `limits.total_usd` to continue after reaching the total cap.
 
 Exit codes: `0` means the requested jobs finished (individual tasks may still have failed grading), `1` means a runner error, `2` means invalid configuration or missing prerequisites, `3` means the total cost cap was reached, and `130` means interrupted.
 
-Makefile equivalents are `make setup`, `make dry-run`, `make run`, `make leaderboard`, and `make test`. GNU Make is not required.
+Makefile equivalents are `make setup`, `make dry-run`, `make run`, `make leaderboard`, and `make test`. Pass `CONFIG=path/to/config.toml` to change the config used by `make dry-run` or `make run`. GNU Make is not required.
 
 ## 6. Read the results
 
@@ -135,13 +137,13 @@ The runner prints the leaderboard when it finishes. Regenerate it without model 
 .venv/bin/python leaderboard.py --config config.toml
 ```
 
-See the published December 31, 2026 results:
+Regenerate the published December 31, 2026 results with the following command, or with `make published-leaderboard`:
 
 ```bash
 .venv/bin/python leaderboard.py --input results.json --output .
 ```
 
-Without arguments, `python3 leaderboard.py` uses the configured output directory if it contains results, and otherwise uses the published `results.json`. Add `--no-rich` to force the standard-library renderer.
+Without arguments, `python3 leaderboard.py` or `make leaderboard` uses the configured output directory if it contains results, and otherwise uses the published `results.json`. Add `--no-rich` to force the standard-library renderer.
 
 Models are ranked by pass rate, with lower total cost breaking ties. Pass rate is averaged across tasks; with one run per task it is pass@1. Cost/task is total cost divided by the number of distinct tasks. Cost/solved is total cost divided by the number of passing runs, or `n/a` if none passed. Turns are core model calls recorded by Ori. Open `leaderboard.html` in a browser to sort columns or filter the per-task grid.
 
@@ -213,7 +215,7 @@ With `select = "all"`, the next run includes the new task.
 
 Add another table to `config.toml`, together with the existing model entries. `display_name` is optional.
 
-```bash
+```toml
 [[models]]
 slug = "provider/model-name"
 display_name = "Readable model name"

@@ -1,7 +1,7 @@
 PYTHON ?= python3
 CONFIG ?= config.toml
 
-.PHONY: setup dry-run run leaderboard test
+.PHONY: setup dry-run run leaderboard published-leaderboard test
 
 setup:
 	$(PYTHON) experiment.py setup
@@ -14,6 +14,9 @@ run:
 
 leaderboard:
 	$(PYTHON) experiment.py leaderboard
+
+published-leaderboard:
+	$(PYTHON) experiment.py leaderboard --input results.json --output .
 
 test:
 	$(PYTHON) experiment.py test

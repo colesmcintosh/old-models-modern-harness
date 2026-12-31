@@ -13,7 +13,7 @@ HELP = '''Usage: python3 experiment.py <command> [arguments]
   setup         Create .venv and install Python dependencies
   dry-run       Validate config.toml and tasks without model calls
   run           Run or resume the experiment (paid model calls)
-  leaderboard   Generate the leaderboard
+  leaderboard   Generate the leaderboard (--input results.json --output . for published results)
   test          Grade all reference solutions without model calls
 '''
 

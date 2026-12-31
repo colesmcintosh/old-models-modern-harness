@@ -32,3 +32,11 @@ Each cell shows the result and the cost. ✓ = passed, ✗ = failed; fractions s
 - Turns are the core model calls recorded by Ori; Avg tools counts the tool calls in the transcript.
 - Cost/solved is total cost divided by the number of passing runs.
 - Costs include retries recorded for the same job.
+
+## Published results
+
+- These results exclude the pilot runs. See the [README](README.md) for the setup and notable behavior.
+- Sonnet 5.6 failed task 09 because a hidden test used two consecutive spaces inside a client name; see the [caveats](README.md#caveats).
+- GPT-4o was stopped on task 09 at $2.75, above the $2.50 per-run cost cap, because the runner checked costs periodically.
+- Open [leaderboard.html](leaderboard.html) locally to sort columns or filter the per-task grid.
+- Regenerate with `python3 leaderboard.py --input results.json --output .`.

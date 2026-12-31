@@ -143,7 +143,7 @@ def md(value):
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def markdown(rows, tasks, description):
+def markdown(rows, tasks, description, published=False):
     headers = [c[1] for c in COLUMNS]
     lines = ["# Leaderboard", "", description, "",
              "| " + " | ".join(headers) + " |",
@@ -166,7 +166,17 @@ def markdown(rows, tasks, description):
               "- Turns are the core model calls recorded by Ori; Avg tools counts the tool calls in the transcript.",
               "- Cost/solved is total cost divided by the number of passing runs.",
               "- Costs include retries recorded for the same job.", ""]
-    lines[-4] = "- Turns are the core model calls recorded by Ori; Avg tools counts the tool calls in the transcript."
+    if published:
+        lines += [
+            "## Published results",
+            "",
+            "- These results exclude the pilot runs. See the [README](README.md) for the setup and notable behavior.",
+            "- Sonnet 5.6 failed task 09 because a hidden test used two consecutive spaces inside a client name; see the [caveats](README.md#caveats).",
+            "- GPT-4o was stopped on task 09 at $2.75, above the $2.50 per-run cost cap, because the runner checked costs periodically.",
+            "- Open [leaderboard.html](leaderboard.html) locally to sort columns or filter the per-task grid.",
+            "- Regenerate with `python3 leaderboard.py --input results.json --output .`.",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -175,7 +185,7 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coding experiment leaderboard</title>
+<title>Old models in a modern harness | Leaderboard</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#17202a;--muted:#5e6a78;--line:#e1e5ea;--accent:#2457d6;--good:#e4f5eb;--good-text:#176b3a;--bad:#fdeceb;--bad-text:#ad302b;--partial:#fff4d6;--partial-text:#8a5b00}
 *{box-sizing:border-box}
@@ -342,7 +352,7 @@ footer p+p{margin-top:5px}
 """
 
 
-def generate(results, output, use_rich=True, show_per_task=True, config=None, quiet=False, description=None):
+def generate(results, output, use_rich=True, show_per_task=True, config=None, quiet=False, description=None, published=False):
     if not results:
         raise ValueError("no results found")
     output = Path(output)
@@ -403,7 +413,7 @@ def generate(results, output, use_rich=True, show_per_task=True, config=None, qu
                 print("\nPer-task results and cost (✓ passed, ✗ failed)")
                 print(box_table(grid_headers, grid, right=list(range(1, len(grid_headers)))))
 
-    (output / "LEADERBOARD.md").write_text(markdown(rows, tasks, description), encoding="utf-8")
+    (output / "LEADERBOARD.md").write_text(markdown(rows, tasks, description, published=published and Path(output).resolve() == ROOT), encoding="utf-8")
     payload = json.dumps({"rows": rows, "tasks": tasks, "description": description}, ensure_ascii=False)
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     (output / "leaderboard.html").write_text(HTML.replace("__DATA__", payload), encoding="utf-8")
@@ -465,7 +475,8 @@ def main(argv=None):
         generate(read_results(source_path), destination,
                  use_rich=not a.no_rich and settings.get("rich", True),
                  show_per_task=not a.no_per_task and settings.get("show_per_task", True),
-                 config=config, quiet=a.quiet, description=description)
+                 config=config, quiet=a.quiet, description=description,
+                 published=source_path == (ROOT / "results.json").resolve())
         return 0
     except (OSError, ValueError, KeyError) as e:
         print("Error: " + str(e), file=sys.stderr)

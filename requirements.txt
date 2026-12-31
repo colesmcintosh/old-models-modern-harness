@@ -1,1 +1,4 @@
+# Python 3.11 or later. Other scripts use only the standard library.
 pytest>=8
+
+# Optional: rich formats the terminal leaderboard.

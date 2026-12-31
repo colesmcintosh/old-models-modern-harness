@@ -1,6 +1,9 @@
-# Configuration for: python3 run.py --config config.toml
+# Default configuration. Restore with: cp config.example.toml config.toml
+# Configuration for: make run, or python3 run.py --config config.toml
+# Validate without model calls: make dry-run
 # Relative paths below are resolved from the repository root.
 
+# Add one [[models]] table per model. display_name is optional.
 [[models]]
 slug = "anthropic/claude-sonnet-5.6"
 display_name = "Claude Sonnet 5.6"
@@ -24,7 +27,7 @@ repeats = 1
 
 [harness]
 # Arguments are passed directly to the process, without a shell.
-# Placeholders: {model}, {workdir}, {store}, {prompt}, {prompt_file}.
+# Placeholders: {model}, {workdir}, {store}, {prompt}, {prompt_file}, {transcript}.
 command = ["ori", "code", "--model", "{model}", "exec", "--cwd", "{workdir}", "--store", "jsonl:{store}", "{prompt}"]
 
 # "ori" reads transcripts and token usage from Ori's store.
@@ -52,6 +55,7 @@ per_run_usd = 2.50
 total_usd = 18.50
 
 [output]
+# New runs are written here. Keep custom directories under outputs/ to avoid committing them.
 directory = "outputs/experiment"
 resume = true
 retry_errors = true
