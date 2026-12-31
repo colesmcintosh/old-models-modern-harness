@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding experiment leaderboard</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#17202a;--muted:#5e6a78;--line:#e1e5ea;--accent:#2457d6;--good:#e4f5eb;--good-text:#176b3a;--bad:#fdeceb;--bad-text:#ad302b;--partial:#fff4d6;--partial-text:#8a5b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:40px 24px 64px}
+header{margin-bottom:28px}
+h1{font-size:32px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:20px;margin:32px 0 8px}
+p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stat{padding:16px 18px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:24px;margin-top:3px}
+.panel{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:12px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#fafbfc;color:var(--muted);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.03em}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcff}
+button.sort{border:0;background:none;padding:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+button.sort:hover,button.sort:focus-visible{color:var(--accent);outline:none}
+.model strong{display:block;font-weight:650}.model small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rate{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.track{width:65px;height:7px;background:#e8ebf0;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:8px}
+.count{color:var(--muted);font-size:12px;min-width:34px}
+.grid th:first-child,.grid td:first-child,.grid th:nth-child(2),.grid td:nth-child(2){text-align:left}
+.grid th:nth-child(2){text-align:center!important}
+.grid td:nth-child(2){text-align:center!important}
+.grid th:not(:first-child){text-align:center;white-space:normal;min-width:125px;text-transform:none;font-size:13px;letter-spacing:0}
+.grid td:not(:first-child){text-align:center;padding:6px}
+.task-name{font-weight:550;font-size:13px}
+.result{display:block;border-radius:7px;padding:7px 8px;font-weight:650;font-size:13px}
+.result small{display:block;font-weight:400;font-size:12px}
+.pass{background:var(--good);color:var(--good-text)}
+.fail{background:var(--bad);color:var(--bad-text)}
+.partial{background:var(--partial);color:var(--partial-text)}
+.none{color:var(--muted)}
+.controls{display:flex;gap:12px;align-items:center;margin:12px 0}
+input{width:100%;max-width:360px;padding:9px 12px;border:1px solid #cbd2db;border-radius:8px;background:white;color:var(--text);font:inherit}
+footer{margin-top:24px;color:var(--muted);font-size:13px}
+footer p+p{margin-top:5px}
+@media(max-width:700px){main{padding:24px 12px}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:27px}}
+@media print{body{background:white}.controls{display:none}.panel{overflow:visible}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Coding experiment leaderboard</h1><p id="description"></p></header>
+<section class="stats" id="stats" aria-label="Summary"></section>
+<div class="panel"><table id="leaderboard"><thead><tr></tr></thead><tbody></tbody></table></div>
+<h2>Results by task</h2>
+<p>Hover over a result to see each attempt. Costs include all attempts at that task.</p>
+<div class="controls"><input id="filter" type="search" placeholder="Filter tasks…" aria-label="Filter tasks"></div>
+<div class="panel"><table class="grid" id="grid"><thead></thead><tbody></tbody></table></div>
+<footer>
+<p>Pass rate is the average success rate across tasks. With one run per task, it is pass@1.</p>
+<p>Cost/task averages total cost over distinct tasks. Cost/solved divides total cost by the number of passing runs.</p>
+<p>Turns are core model calls. Click a column heading to sort the leaderboard.</p>
+</footer>
+</main>
+<script id="data" type="application/json">{"rows": [{"model": "anthropic/claude-sonnet-5.6", "name": "Claude Sonnet 5.6", "runs": 9, "passed": 8, "pass_rate": 0.8888888888888888, "tasks": 9, "cost": 0.22487000000000001, "cost_per_task": 0.024985555555555556, "avg_turns": 3.111111111111111, "avg_tools": 2.111111111111111, "failed_tools": 2, "avg_time": 14.444444444444445, "cost_per_solved": 0.028108750000000002, "per_task": {"01_fix_bug_intervals": {"runs": 1, "passed": 1, "cost": 0.011736, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.011736, "seconds": 10.0}]}, "02_implement_roman": {"runs": 1, "passed": 1, "cost": 0.024515, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.024515, "seconds": 15.0}]}, "03_cli_flag_csv": {"runs": 1, "passed": 1, "cost": 0.028672, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.028672, "seconds": 15.0}]}, "04_refactor_report": {"runs": 1, "passed": 1, "cost": 0.047398, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.047398, "seconds": 25.0}]}, "05_multifile_discount": {"runs": 1, "passed": 1, "cost": 0.028503, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.028503, "seconds": 15.0}]}, "06_read_then_edit_config": {"runs": 1, "passed": 1, "cost": 0.025173, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.025173, "seconds": 10.0}]}, "07_fix_bug_lru": {"runs": 1, "passed": 1, "cost": 0.016867, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.016867, "seconds": 10.0}]}, "08_implement_duration": {"runs": 1, "passed": 1, "cost": 0.019791, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.019791, "seconds": 15.0}]}, "09_bug_multifile_pipeline": {"runs": 1, "passed": 0, "cost": 0.022215, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.022215, "seconds": 15.0}]}}, "rank": 1}, {"model": "openai/gpt-4o-2024-05-13", "name": "GPT-4o (2024-05-13)", "runs": 9, "passed": 2, "pass_rate": 0.2222222222222222, "tasks": 9, "cost": 3.243375, "cost_per_task": 0.360375, "avg_turns": 11.444444444444445, "avg_tools": 11.222222222222221, "failed_tools": 36, "avg_time": 29.22222222222222, "cost_per_solved": 1.6216875, "per_task": {"01_fix_bug_intervals": {"runs": 1, "passed": 1, "cost": 0.038308, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.038308, "seconds": 15.0}]}, "02_implement_roman": {"runs": 1, "passed": 0, "cost": 0.036066, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.036066, "seconds": 15.0}]}, "03_cli_flag_csv": {"runs": 1, "passed": 0, "cost": 0.095441, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.095441, "seconds": 25.0}]}, "04_refactor_report": {"runs": 1, "passed": 0, "cost": 0.061766, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.061766, "seconds": 15.0}]}, "05_multifile_discount": {"runs": 1, "passed": 0, "cost": 0.141733, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.141733, "seconds": 25.0}]}, "06_read_then_edit_config": {"runs": 1, "passed": 1, "cost": 0.040041, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.040041, "seconds": 15.0}]}, "07_fix_bug_lru": {"runs": 1, "passed": 0, "cost": 0.031814, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.031814, "seconds": 15.0}]}, "08_implement_duration": {"runs": 1, "passed": 0, "cost": 0.048253, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.048253, "seconds": 15.0}]}, "09_bug_multifile_pipeline": {"runs": 1, "passed": 0, "cost": 2.749953, "attempts": [{"repeat": 1, "passed": false, "status": "run_cost_cap", "cost": 2.749953, "seconds": 123.0}]}}, "rank": 2}, {"model": "openai/gpt-4o-mini-2024-07-18", "name": "GPT-4o mini (2024-07-18)", "runs": 9, "passed": 1, "pass_rate": 0.1111111111111111, "tasks": 9, "cost": 4.69559, "cost_per_task": 0.5217322222222223, "avg_turns": 139.11111111111111, "avg_tools": 144.77777777777777, "failed_tools": 558, "avg_time": 402.22222222222223, "cost_per_solved": 4.69559, "per_task": {"01_fix_bug_intervals": {"runs": 1, "passed": 1, "cost": 0.000704, "attempts": [{"repeat": 1, "passed": true, "status": "completed", "cost": 0.000704, "seconds": 10.0}]}, "02_implement_roman": {"runs": 1, "passed": 0, "cost": 0.000709, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000709, "seconds": 15.0}]}, "03_cli_flag_csv": {"runs": 1, "passed": 0, "cost": 0.000795, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000795, "seconds": 15.0}]}, "04_refactor_report": {"runs": 1, "passed": 0, "cost": 0.820466, "attempts": [{"repeat": 1, "passed": false, "status": "timeout", "cost": 0.820466, "seconds": 903.2}]}, "05_multifile_discount": {"runs": 1, "passed": 0, "cost": 1.528493, "attempts": [{"repeat": 1, "passed": false, "status": "timeout", "cost": 1.528493, "seconds": 903.3}]}, "06_read_then_edit_config": {"runs": 1, "passed": 0, "cost": 0.003119, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.003119, "seconds": 30.0}]}, "07_fix_bug_lru": {"runs": 1, "passed": 0, "cost": 1.168099, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 1.168099, "seconds": 825.2}]}, "08_implement_duration": {"runs": 1, "passed": 0, "cost": 0.00065, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.00065, "seconds": 15.0}]}, "09_bug_multifile_pipeline": {"runs": 1, "passed": 0, "cost": 1.172555, "attempts": [{"repeat": 1, "passed": false, "status": "timeout", "cost": 1.172555, "seconds": 903.3}]}}, "rank": 3}, {"model": "meta-llama/llama-3.1-8b-instruct", "name": "Llama 3.1 8B Instruct", "runs": 9, "passed": 0, "pass_rate": 0.0, "tasks": 9, "cost": 0.013605, "cost_per_task": 0.0015116666666666668, "avg_turns": 5.444444444444445, "avg_tools": 5.444444444444445, "failed_tools": 21, "avg_time": 18.88888888888889, "cost_per_solved": null, "per_task": {"01_fix_bug_intervals": {"runs": 1, "passed": 0, "cost": 0.000418, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000418, "seconds": 5.0}]}, "02_implement_roman": {"runs": 1, "passed": 0, "cost": 0.000646, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000646, "seconds": 10.0}]}, "03_cli_flag_csv": {"runs": 1, "passed": 0, "cost": 0.001592, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.001592, "seconds": 15.0}]}, "04_refactor_report": {"runs": 1, "passed": 0, "cost": 0.00054, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.00054, "seconds": 10.0}]}, "05_multifile_discount": {"runs": 1, "passed": 0, "cost": 0.00333, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.00333, "seconds": 20.0}]}, "06_read_then_edit_config": {"runs": 1, "passed": 0, "cost": 0.000233, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000233, "seconds": 5.0}]}, "07_fix_bug_lru": {"runs": 1, "passed": 0, "cost": 0.000412, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000412, "seconds": 10.0}]}, "08_implement_duration": {"runs": 1, "passed": 0, "cost": 0.000368, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.000368, "seconds": 10.0}]}, "09_bug_multifile_pipeline": {"runs": 1, "passed": 0, "cost": 0.006066, "attempts": [{"repeat": 1, "passed": false, "status": "completed", "cost": 0.006066, "seconds": 85.0}]}}, "rank": 4}], "tasks": ["01_fix_bug_intervals", "02_implement_roman", "03_cli_flag_csv", "04_refactor_report", "05_multifile_discount", "06_read_then_edit_config", "07_fix_bug_lru", "08_implement_duration", "09_bug_multifile_pipeline"], "description": "Main experiment, December 31, 2026. 36 runs: four models, nine tasks, one run per model and task. Models are ranked by pass@1."}</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const el = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    if (cls) e.className = cls;
+    return e;
+  };
+  const money = v => v === null || v === undefined ? "n/a" : v === 0 ? "$0.00" : Math.abs(v) < .01 ? "$" + v.toFixed(4) : "$" + v.toFixed(2);
+  document.getElementById("description").textContent = data.description;
+  const runs = data.rows.reduce((n,r) => n+r.runs,0);
+  const passed = data.rows.reduce((n,r) => n+r.passed,0);
+  const cost = data.rows.reduce((n,r) => n+r.cost,0);
+  for (const [label,value] of [
+    ["Models",data.rows.length],["Tasks",data.tasks.length],
+    ["Passing runs",passed+" / "+runs],["Total cost",money(cost)]
+  ]) {
+    const s=el("div",null,"stat");s.append(el("span",label),el("strong",value));
+    document.getElementById("stats").append(s);
+  }
+  const columns=[
+    ["rank","#"],["name","Model"],["pass_rate","Pass rate"],["cost","Total cost"],
+    ["cost_per_task","Cost/task"],["avg_turns","Avg turns"],["avg_tools","Avg tools"],
+    ["failed_tools","Failed tools"],["avg_time","Avg time"],["cost_per_solved","Cost/solved"]
+  ];
+  let sortKey="rank", direction=1;
+  const table=document.getElementById("leaderboard");
+  function render(){
+    const head=table.querySelector("thead tr");head.replaceChildren();
+    for(const [key,label] of columns){
+      const th=el("th");th.scope="col";
+      const active=sortKey===key;
+      th.setAttribute("aria-sort",active?(direction===1?"ascending":"descending"):"none");
+      const b=el("button",label+(active?(direction===1?" ↑":" ↓"):""),"sort");
+      b.type="button";
+      b.addEventListener("click",()=>{
+        if(sortKey===key)direction*=-1;
+        else{sortKey=key;direction=(key==="name"||key==="rank")?1:-1;}
+        render();
+      });
+      th.append(b);head.append(th);
+    }
+    const rows=[...data.rows].sort((a,b)=>{
+      const x=a[sortKey],y=b[sortKey];
+      if(x===null&&y===null)return a.rank-b.rank;
+      if(x===null)return 1;
+      if(y===null)return -1;
+      const c=typeof x==="string"?x.localeCompare(y):x-y;
+      return c*direction||a.rank-b.rank;
+    });
+    const body=table.querySelector("tbody");body.replaceChildren();
+    for(const r of rows){
+      const tr=el("tr");
+      for(const [key] of columns){
+        const td=el("td");
+        if(key==="name"){
+          td.className="model";td.append(el("strong",r.name));
+          if(r.name!==r.model)td.append(el("small",r.model));
+        }else if(key==="pass_rate"){
+          const wrap=el("div",null,"rate"),track=el("div",null,"track"),fill=el("div",null,"fill");
+          fill.style.width=(100*r.pass_rate)+"%";track.append(fill);
+          wrap.append(track,el("strong",(100*r.pass_rate).toFixed(1)+"%"),el("span",r.passed+"/"+r.runs,"count"));
+          td.append(wrap);
+        }else if(["cost","cost_per_task","cost_per_solved"].includes(key))td.textContent=money(r[key]);
+        else if(key==="avg_time")td.textContent=r[key].toFixed(1)+"s";
+        else if(key==="avg_turns"||key==="avg_tools")td.textContent=r[key].toFixed(1);
+        else td.textContent=r[key];
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+  }
+  function grid(){
+    const g=document.getElementById("grid"),head=el("tr"),body=el("tbody");
+    const first=el("th","Task");first.scope="col";head.append(first);
+    for(const r of data.rows){const th=el("th",r.name);th.scope="col";head.append(th);}
+    const q=document.getElementById("filter").value.toLowerCase();
+    for(const task of data.tasks.filter(t=>t.toLowerCase().includes(q))){
+      const tr=el("tr");tr.append(el("td",task,"task-name"));
+      for(const r of data.rows){
+        const td=el("td"),t=r.per_task[task];
+        if(!t)td.append(el("span","–","none"));
+        else{
+          const cls=t.passed===t.runs?"pass":t.passed===0?"fail":"partial";
+          const label=t.runs===1?(t.passed?"✓ Pass":"✗ Fail"):t.passed+" / "+t.runs;
+          const box=el("span",label,"result "+cls);box.append(el("small",money(t.cost)));
+          box.title=t.attempts.map(a=>"Run "+a.repeat+": "+(a.passed?"passed":"failed")+" ("+a.status+"), "+money(a.cost)+", "+a.seconds.toFixed(1)+"s").join("\n");
+          td.append(box);
+        }
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+    const thead=el("thead");thead.append(head);g.replaceChildren(thead,body);
+  }
+  document.getElementById("filter").addEventListener("input",grid);
+  render();grid();
+})();
+</script>
+</body>
+</html>

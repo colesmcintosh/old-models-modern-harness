@@ -1,0 +1,4 @@
+python checks ok
+FAIL cli SAVE10: Total: $30.00
+FAIL cli MINUS5: Total: $30.00
+FAIL cli HALF: Total: $30.00

@@ -1,0 +1,7 @@
+FAIL spaced clients:
+requests: 6
+errors: 2
+by_client:
+  batch: 2
+  mobile: 2
+  web: 2

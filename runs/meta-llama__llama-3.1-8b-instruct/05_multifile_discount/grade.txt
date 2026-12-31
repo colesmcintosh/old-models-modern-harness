@@ -1,0 +1,50 @@
+FAIL cli no code: 
+FAIL cli SAVE10: 
+FAIL cli MINUS5: 
+FAIL cli HALF: 
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "<workdir>/shop/pricing.py", line 14
+    if code is None or not isinstance(code, str) or code not in (FIXED_DISCOUNTS | PERCENT_DISCOUNTS):
+    ^^
+IndentationError: expected an indented block after function definition on line 13
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1160, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1090, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<workdir>/shop/cli.py", line 24
+    print(fTotal: )
+                ^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1160, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1090, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<workdir>/shop/cli.py", line 24
+    print(fTotal: )
+                ^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1160, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1090, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<workdir>/shop/cli.py", line 24
+    print(fTotal: )
+                ^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1160, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1090, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<workdir>/shop/cli.py", line 24
+    print(fTotal: )
+                ^
+SyntaxError: invalid syntax

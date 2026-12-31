@@ -1,0 +1,77 @@
+,
+            "IV": 4,
+            "IX": 9,
+            "XL": 40,
+            "XC": 90,
+            "CD": 400,
+            "CM": 900
+        }
+        i = 0
+        num = 0
+        while i < len(s):
+            if i+1<len(s) and s[i:i+2] in roman_to_int:
+                num += roman_to_int[s[i:i+2]]
+                i += 2
+            else:
+>               num += roman_to_int[s[i]]
+                       ^^^^^^^^^^^^^^^^^^
+E               KeyError: 'A'
+
+roman.py:40: KeyError
+________________________ test_from_roman_invalid[MMMM] _________________________
+
+s = 'MMMM'
+
+    @pytest.mark.parametrize("s", ["", "IIII", "VV", "IC", "XM", "VX", "ABC", "MMMM", "IL", "IIV", "XCX"])
+    def test_from_roman_invalid(s):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+test_hidden.py:27: Failed
+_________________________ test_from_roman_invalid[IL] __________________________
+
+s = 'IL'
+
+    @pytest.mark.parametrize("s", ["", "IIII", "VV", "IC", "XM", "VX", "ABC", "MMMM", "IL", "IIV", "XCX"])
+    def test_from_roman_invalid(s):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+test_hidden.py:27: Failed
+_________________________ test_from_roman_invalid[IIV] _________________________
+
+s = 'IIV'
+
+    @pytest.mark.parametrize("s", ["", "IIII", "VV", "IC", "XM", "VX", "ABC", "MMMM", "IL", "IIV", "XCX"])
+    def test_from_roman_invalid(s):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+test_hidden.py:27: Failed
+_________________________ test_from_roman_invalid[XCX] _________________________
+
+s = 'XCX'
+
+    @pytest.mark.parametrize("s", ["", "IIII", "VV", "IC", "XM", "VX", "ABC", "MMMM", "IL", "IIV", "XCX"])
+    def test_from_roman_invalid(s):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+test_hidden.py:27: Failed
+=========================== short test summary info ============================
+FAILED test_hidden.py::test_from_roman_invalid[] - Failed: DID NOT RAISE Valu...
+FAILED test_hidden.py::test_from_roman_invalid[IIII] - Failed: DID NOT RAISE ...
+FAILED test_hidden.py::test_from_roman_invalid[VV] - Failed: DID NOT RAISE Va...
+FAILED test_hidden.py::test_from_roman_invalid[IC] - Failed: DID NOT RAISE Va...
+FAILED test_hidden.py::test_from_roman_invalid[XM] - Failed: DID NOT RAISE Va...
+FAILED test_hidden.py::test_from_roman_invalid[VX] - Failed: DID NOT RAISE Va...
+FAILED test_hidden.py::test_from_roman_invalid[ABC] - KeyError: 'A'
+FAILED test_hidden.py::test_from_roman_invalid[MMMM] - Failed: DID NOT RAISE ...
+FAILED test_hidden.py::test_from_roman_invalid[IL] - Failed: DID NOT RAISE Va...
+FAILED test_hidden.py::test_from_roman_invalid[IIV] - Failed: DID NOT RAISE V...
+FAILED test_hidden.py::test_from_roman_invalid[XCX] - Failed: DID NOT RAISE V...
+11 failed, 24 passed in 0.07s

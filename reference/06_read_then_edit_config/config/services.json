@@ -1,0 +1,41 @@
+{
+  "services": {
+    "api": {
+      "owner": "platform",
+      "regions": {
+        "us": {
+          "endpoint": "https://us.api.example.com",
+          "replicas": 3,
+          "currency": "USD",
+          "locale": "en-US",
+          "tax_region": "US"
+        },
+        "uk": {
+          "endpoint": "https://uk.api.example.com",
+          "replicas": 2,
+          "currency": "GBP",
+          "locale": "en-GB",
+          "tax_region": "GB",
+          "vat_registered": true
+        },
+        "eu": {
+          "endpoint": "https://eu.api.example.com",
+          "replicas": 2,
+          "currency": "EUR",
+          "locale": "en-IE",
+          "tax_region": "EU",
+          "vat_registered": true
+        }
+      }
+    },
+    "worker": {
+      "owner": "data",
+      "regions": {
+        "us": {
+          "endpoint": "https://us.worker.example.com",
+          "replicas": 5
+        }
+      }
+    }
+  }
+}

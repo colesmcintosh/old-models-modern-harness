@@ -1,0 +1,11 @@
+FAIL: text output unchanged
+FAIL: text exit code
+FAIL: missing arg exit code
+Traceback (most recent call last):
+  File "<workdir>/csvstat.py", line 44, in <module>
+    sys.exit(main(sys.argv))
+             ~~~~^^^^^^^^^^
+  File "<workdir>/csvstat.py", line 39, in main
+    print(f"{col}: min={s[min]:.2f} max={s[max]:.2f} mean={s[mean]:.2f}")
+                        ~^^^^^
+KeyError: <built-in function min>

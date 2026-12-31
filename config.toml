@@ -1,0 +1,63 @@
+# Configuration for: python3 run.py --config config.toml
+# Relative paths below are resolved from the repository root.
+
+[[models]]
+slug = "anthropic/claude-sonnet-5.6"
+display_name = "Claude Sonnet 5.6"
+
+[[models]]
+slug = "openai/gpt-4o-2024-05-13"
+display_name = "GPT-4o (2024-05-13)"
+
+[[models]]
+slug = "openai/gpt-4o-mini-2024-07-18"
+display_name = "GPT-4o mini (2024-07-18)"
+
+[[models]]
+slug = "meta-llama/llama-3.1-8b-instruct"
+display_name = "Llama 3.1 8B Instruct"
+
+[tasks]
+# "all", a glob such as "0[1-3]_*", or a list of names and globs.
+select = "all"
+repeats = 1
+
+[harness]
+# Arguments are passed directly to the process, without a shell.
+# Placeholders: {model}, {workdir}, {store}, {prompt}, {prompt_file}.
+command = ["ori", "code", "--model", "{model}", "exec", "--cwd", "{workdir}", "--store", "jsonl:{store}", "{prompt}"]
+
+# "ori" reads transcripts and token usage from Ori's store.
+# "generic" runs another command; its stdout becomes the transcript.
+adapter = "ori"
+
+# "freehand" exposes only bash. "default" uses Ori's default bundle.
+prompt_bundle = "freehand"
+
+prompt_suffix = "\nWork only inside the current directory, which is the repository for this task. Edit the files directly. When you are done, reply with a short summary of what you changed.\n"
+
+[harness.env]
+ORI_TELEMETRY = "0"
+
+[execution]
+concurrency = 4
+timeout_seconds = 900
+poll_seconds = 2
+grading_timeout_seconds = 120
+
+[limits]
+# Costs are in USD. The runner stops a run when it exceeds per_run_usd.
+# total_usd covers all attempts recorded in the output directory.
+per_run_usd = 2.50
+total_usd = 18.50
+
+[output]
+directory = "outputs/experiment"
+resume = true
+retry_errors = true
+keep_workdirs = true
+keep_stores = false
+
+[leaderboard]
+rich = true
+show_per_task = true

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Generated runs and previous results
+**/work/
+**/store/
+**/store.*
+**/stdout.txt
+**/stderr.txt
+/outputs/
+runs-original/
+results-original.json
+logs/
+
+# Ori
+.ori/
+**/ori-store/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+*~

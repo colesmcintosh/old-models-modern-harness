@@ -1,0 +1,30 @@
+[
+  {
+    "model": "anthropic/claude-sonnet-5.6",
+    "task": "01_fix_bug_intervals",
+    "passed": false,
+    "status": "runner_error",
+    "error": "TypeError(\"dict() got multiple values for keyword argument 'bundle'\")"
+  },
+  {
+    "model": "meta-llama/llama-3.1-8b-instruct",
+    "task": "01_fix_bug_intervals",
+    "passed": false,
+    "status": "runner_error",
+    "error": "TypeError(\"dict() got multiple values for keyword argument 'bundle'\")"
+  },
+  {
+    "model": "openai/gpt-4o-2024-05-13",
+    "task": "01_fix_bug_intervals",
+    "passed": false,
+    "status": "runner_error",
+    "error": "TypeError(\"dict() got multiple values for keyword argument 'bundle'\")"
+  },
+  {
+    "model": "openai/gpt-4o-mini-2024-07-18",
+    "task": "01_fix_bug_intervals",
+    "passed": false,
+    "status": "runner_error",
+    "error": "TypeError(\"dict() got multiple values for keyword argument 'bundle'\")"
+  }
+]

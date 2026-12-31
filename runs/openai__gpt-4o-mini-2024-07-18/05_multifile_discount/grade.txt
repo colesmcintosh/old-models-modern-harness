@@ -1,0 +1,10 @@
+FAIL cli no code: 
+FAIL cli SAVE10: 
+FAIL cli MINUS5: 
+FAIL cli HALF: 
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "<workdir>/shop/pricing.py", line 3
+    PERCENT_DISCOUNTS = {"SAVE10": 10, "HALF": 50}\n\n
+                                                   ^
+SyntaxError: unexpected character after line continuation character

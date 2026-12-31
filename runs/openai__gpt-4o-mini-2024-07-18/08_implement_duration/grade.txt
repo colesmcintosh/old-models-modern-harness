@@ -1,0 +1,30 @@
+
+==================================== ERRORS ====================================
+_______________________ ERROR collecting test_hidden.py ________________________
+<venv>/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+<venv>/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+<home>/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<venv>/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+test_hidden.py:3: in <module>
+    from duration import parse_duration
+E     File "<tmp>/duration.py", line 1
+E       def parse_duration(text: str) -> int:\n    durations = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n    total_seconds = 0\n    components = text.strip().split()\n    last_unit = None\n\n    for component in components:\n        if len(component) < 2:\n            raise ValueError(f'Invalid component: {component}')\n        num_part = ''.join(filter(str.isdigit, component))\n        unit_part = ''.join(filter(str.isalpha, component))\n\n        if not num_part or not unit_part:\n            raise ValueError(f'Number and unit required in component: {component}')\n        if len(num_part) > 0 and int(num_part) < 0:\n            raise ValueError(f'Negative numbers are not allowed: {component}')\n        if any(c.isdigit() for c in unit_part) or len(unit_part) > 1:\n            raise ValueError(f'Invalid unit in component: {component}')\n        if unit_part not in durations:\n            raise ValueError(f'Unknown unit in component: {component}')\n        if unit_part == last_unit:\n        
+E                                             ^
+E   SyntaxError: unexpected character after line continuation character
+=========================== short test summary info ============================
+ERROR test_hidden.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.10s

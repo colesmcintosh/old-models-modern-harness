@@ -1,0 +1,14 @@
+FAIL spaced clients:
+Traceback (most recent call last):
+  File "<workdir>/main.py", line 3, in <module>
+    from parser import parse_file
+  File "<workdir>/parser.py", line 19
+    with open(path) as f:
+IndentationError: unexpected indent
+FAIL plain:
+Traceback (most recent call last):
+  File "<workdir>/main.py", line 3, in <module>
+    from parser import parse_file
+  File "<workdir>/parser.py", line 19
+    with open(path) as f:
+IndentationError: unexpected indent

@@ -1,0 +1,30 @@
+
+==================================== ERRORS ====================================
+_______________________ ERROR collecting test_hidden.py ________________________
+<venv>/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+<venv>/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+<home>/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<venv>/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+test_hidden.py:4: in <module>
+    import report
+E     File "<tmp>/report.py", line 1
+E       import csv\n\ndef read_rows(path):\n    rows = []\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for r in reader:\n            rows.append(r)\n    return rows\n\ndef aggregate_totals(rows):\n    totals = {}\n    counts = {}\n    for r in rows:\n        region = r['region'].strip()\n        qty = int(r['quantity'])\n        price = float(r['price'])\n        amount = qty * price\n        if r.get('discount'):\n            amount = amount * (1 - float(r['discount']) / 100)\n        if region not in totals:\n            totals[region] = 0.0\n            counts[region] = 0\n        totals[region] += amount\n        counts[region] += 1\n    return totals, counts\n\ndef format_report(totals, counts):\n    lines = []\n    grand = 0.0\n    for region in sorted(totals):\n        lines.append(f'{region}:  ({counts[region]} orders)')\n        grand += totals[region]\n    lines.append(f'TOTAL: ')\n    return '\n'.join(lines)\n\ndef build_report(path):\n    row
+E                  ^
+E   SyntaxError: unexpected character after line continuation character
+=========================== short test summary info ============================
+ERROR test_hidden.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.11s

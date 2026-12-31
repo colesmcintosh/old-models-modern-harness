@@ -1,0 +1,16 @@
+FAIL spaced clients:
+Traceback (most recent call last):
+  File "<workdir>/main.py", line 4, in <module>
+    from stats import format_summary, summarize
+  File "<workdir>/stats.py", line 15
+    return "
+           ^
+SyntaxError: unterminated string literal (detected at line 15)
+FAIL plain:
+Traceback (most recent call last):
+  File "<workdir>/main.py", line 4, in <module>
+    from stats import format_summary, summarize
+  File "<workdir>/stats.py", line 15
+    return "
+           ^
+SyntaxError: unterminated string literal (detected at line 15)

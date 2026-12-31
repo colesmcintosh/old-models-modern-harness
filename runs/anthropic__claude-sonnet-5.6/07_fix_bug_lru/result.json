@@ -1,0 +1,24 @@
+{
+  "model": "anthropic/claude-sonnet-5.6",
+  "task": "07_fix_bug_lru",
+  "passed": true,
+  "status": "completed",
+  "exit_code": 0,
+  "wall_seconds": 10.0,
+  "bundle_setting": "freehand",
+  "cost": 0.016867,
+  "input_tokens": 9684,
+  "cached_tokens": 5502,
+  "output_tokens": 604,
+  "model_calls": 3,
+  "side_calls": 1,
+  "tool_calls": 2,
+  "tool_calls_by_name": {
+    "bash": 2
+  },
+  "failed_tool_calls": 0,
+  "web_calls": 0,
+  "final_message": "I fixed the eviction bug in `lru.py`. `get()` wasn't counting a read as a use, so an entry you'd just read could still be evicted. It now moves the key to the most recently used position before returning the value (a one-line change).\n\n`put()` already handled inserts, updates and eviction correctly, so I left it alone. The class name and method signatures are unchanged.\n\nBoth tests in `python3 -m pytest -q` pass. They never read a key before eviction, so they wouldn't have caught this bug. I ran a separate one-off check for that case and for updating an existing key without growing the cache, and it passed. I didn't add it to `test_lru.py`.\n",
+  "stderr_tail": "session <session> (continue it with --session <session>)\n",
+  "grade_tail": "....                                                                     [100%]\n4 passed in 0.01s\n"
+}

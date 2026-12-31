@@ -1,0 +1,24 @@
+{
+  "model": "anthropic/claude-sonnet-5.6",
+  "task": "05_multifile_discount",
+  "passed": true,
+  "status": "completed",
+  "exit_code": 0,
+  "wall_seconds": 15.0,
+  "bundle_setting": "freehand",
+  "cost": 0.028503,
+  "input_tokens": 13633,
+  "cached_tokens": 6968,
+  "output_tokens": 1144,
+  "model_calls": 3,
+  "side_calls": 1,
+  "tool_calls": 2,
+  "tool_calls_by_name": {
+    "bash": 2
+  },
+  "failed_tool_calls": 0,
+  "web_calls": 0,
+  "final_message": "Percentage discount codes now work. `python3 -m pytest -q` passes (2 tests), so the fixed-discount behaviour is unchanged.\n\n- **`shop/pricing.py`:** I added `PERCENT_DISCOUNTS = {\"SAVE10\": 10, \"HALF\": 50}`, and `apply_discount` now handles both kinds of code. The existing floor at 0 and 2-decimal rounding apply to both.\n- **`shop/cart.py`:** I added `Cart.total_after_discount(code)`.\n- **`shop/cli.py`:** It now takes an optional discount code as the last argument.\n\nI ran the command-line summary on the demo cart:\n\n| Code | Output |\n|---|---|\n| none | `Total: $30.00` |\n| `SAVE10` | `Total: $27.00` |\n| `HALF` | `Total: $15.00` |\n| `MINUS5` | `Total: $25.00` |\n| `MINUS20` | `Total: $10.00` |\n| `NOPE` (unknown) | `Total: $30.00` |\n\nI didn't add new tests for the percentage codes to `test_shop.py`.\n",
+  "stderr_tail": "session <session> (continue it with --session <session>)\n",
+  "grade_tail": "python checks ok\n"
+}

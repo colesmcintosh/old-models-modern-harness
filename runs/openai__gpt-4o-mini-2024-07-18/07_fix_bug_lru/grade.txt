@@ -1,0 +1,30 @@
+
+==================================== ERRORS ====================================
+_______________________ ERROR collecting test_hidden.py ________________________
+<venv>/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule
+    mod = import_path(
+<venv>/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+<home>/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<venv>/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+test_hidden.py:1: in <module>
+    from lru import LRUCache
+E     File "<tmp>/lru.py", line 1
+E       from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = OrderedDict()\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        self.data.move_to_end(key)  # Mark as recently used\n        return self.data[key]\n\n    def put(self, key, value):\n        if key in self.data:\n            self.data[key] = value\n            self.data.move_to_end(key)  # Mark as recently used\n            return\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)  # Remove the least recently used item\n
+E                                           ^
+E   SyntaxError: unexpected character after line continuation character
+=========================== short test summary info ============================
+ERROR test_hidden.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.11s

@@ -1,0 +1,4 @@
+region,quantity,price,discount
+West,2,10.00,
+East,1,5.50,10
+West,3,4.00,25
